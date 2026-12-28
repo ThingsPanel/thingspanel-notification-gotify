@@ -21,7 +21,15 @@ func main() {
 		fmt.Println(string(b))
 		return
 	}
-	p, e := provider.New(os.Getenv("GOTIFY_APPROVED_ORIGIN"), os.Getenv("GOTIFY_APPROVED_CIDRS"))
+	var p *provider.Provider
+	var e error
+	if origin := os.Getenv("GOTIFY_APPROVED_ORIGIN"); origin != "" {
+		p, e = provider.New(origin, os.Getenv("GOTIFY_APPROVED_CIDRS"))
+	} else if os.Getenv("GOTIFY_APPROVED_CIDRS") != "" {
+		log.Fatal("private CIDRs require explicit operator origin")
+	} else {
+		p, e = provider.NewManaged(os.Getenv("HTTPS_PROXY"))
+	}
 	if e != nil {
 		log.Fatal("invalid operator configuration")
 	}

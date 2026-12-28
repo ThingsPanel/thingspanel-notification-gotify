@@ -2,7 +2,7 @@
   "api_version": "1.0",
   "plugin_id": "thingspanel.gotify",
   "name": "ThingsPanel gotify",
-  "plugin_version": "1.0.0",
+  "plugin_version": "1.0.1",
   "channels": [
     "webhook"
   ],
@@ -15,6 +15,10 @@
       "app_token": {
         "maxLength": 200,
         "minLength": 8,
+        "type": "string"
+      },
+      "origin": {
+        "description": "HTTPS origin; required in managed gateway mode and must match signed catalog egressHosts.",
         "type": "string"
       }
     },

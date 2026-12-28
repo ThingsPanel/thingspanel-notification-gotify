@@ -25,8 +25,9 @@ type Doer interface {
 	Do(*http.Request) (*http.Response, error)
 }
 type Provider struct {
-	client Doer
-	origin string
+	client  Doer
+	origin  string
+	managed bool
 }
 
 var telegramToken = regexp.MustCompile(`^[0-9]{1,20}:[A-Za-z0-9_-]{20,100}$`)
@@ -39,6 +40,48 @@ func parseOrigin(raw string) (*url.URL, error) {
 		return nil, errors.New("invalid approved HTTPS origin")
 	}
 	return u, nil
+}
+
+// NewManaged uses only the administrator-supplied gateway CONNECT proxy.
+// The gateway independently enforces the signed catalog egressHosts list and public DNS.
+func NewManaged(proxy string) (*Provider, error) {
+	u, e := url.Parse(proxy)
+	if e != nil || u.Scheme != "http" || u.Hostname() == "" || u.Port() == "" || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || u.Opaque != "" || u.User == nil || u.ForceQuery || u.RawPath != "" {
+		return nil, errors.New("invalid managed proxy")
+	}
+	t := &http.Transport{Proxy: http.ProxyURL(u), DisableKeepAlives: true, TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 5 * time.Second, DialContext: (&net.Dialer{Timeout: 3 * time.Second}).DialContext}
+	return &Provider{managed: true, client: &http.Client{Transport: t, Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+}
+func managedOrigin(raw string) bool {
+	u, e := parseOrigin(raw)
+	if e != nil || u.ForceQuery || u.RawPath != "" || (u.Port() != "" && u.Port() != "443") {
+		return false
+	}
+	h := u.Hostname()
+	if len(h) > 253 || h != strings.ToLower(h) || !strings.Contains(h, ".") || net.ParseIP(h) != nil {
+		return false
+	}
+	for _, label := range strings.Split(h, ".") {
+		if len(label) > 63 || !dnsName.MatchString(label) {
+			return false
+		}
+	}
+	return true
+}
+
+var dnsName = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
+
+func (p *Provider) configOK(cfg map[string]any) bool {
+	if !appToken.MatchString(val(cfg, "app_token")) {
+		return false
+	}
+	if p.managed {
+		return len(cfg) == 2 && managedOrigin(val(cfg, "origin"))
+	}
+	if len(cfg) == 1 {
+		return true
+	}
+	return len(cfg) == 2 && val(cfg, "origin") == p.origin
 }
 func New(origin, privateCIDRs string) (*Provider, error) {
 	if mode == "telegram" {
@@ -96,6 +139,7 @@ func New(origin, privateCIDRs string) (*Provider, error) {
 }
 func (p *Provider) Manifest() sdk.Manifest {
 	props := map[string]any{"app_token": map[string]any{"type": "string", "minLength": 8, "maxLength": 200}}
+	props["origin"] = map[string]any{"type": "string", "description": "HTTPS origin; required in managed gateway mode and must match signed catalog egressHosts."}
 	required := []string{"app_token"}
 	secret := []string{"app_token"}
 	channel, kind := "webhook", "webhook"
@@ -107,7 +151,7 @@ func (p *Provider) Manifest() sdk.Manifest {
 		channel, kind = "im", "chat_id"
 		address = map[string]any{"type": "string", "minLength": 1, "maxLength": 20}
 	}
-	return sdk.Manifest{APIVersion: sdk.APIVersion, PluginID: "thingspanel." + mode, Name: "ThingsPanel " + mode, PluginVersion: "1.0.0", Channels: []string{channel}, ContentModes: []string{"text"}, ConfigSchema: map[string]any{"type": "object", "additionalProperties": false, "required": required, "properties": props}, RecipientSchema: map[string]any{"type": "object", "additionalProperties": false, "required": []string{"kind", "address"}, "properties": map[string]any{"kind": map[string]any{"const": kind}, "address": address}}, SecretFields: secret, Capabilities: sdk.Capabilities{DeliveryReceipts: false}}
+	return sdk.Manifest{APIVersion: sdk.APIVersion, PluginID: "thingspanel." + mode, Name: "ThingsPanel " + mode, PluginVersion: "1.0.1", Channels: []string{channel}, ContentModes: []string{"text"}, ConfigSchema: map[string]any{"type": "object", "additionalProperties": false, "required": required, "properties": props}, RecipientSchema: map[string]any{"type": "object", "additionalProperties": false, "required": []string{"kind", "address"}, "properties": map[string]any{"kind": map[string]any{"const": kind}, "address": address}}, SecretFields: secret, Capabilities: sdk.Capabilities{DeliveryReceipts: false}}
 }
 func val(m map[string]any, k string) string { s, _ := m[k].(string); return s }
 func validConfig(cfg map[string]any) bool {
@@ -119,13 +163,13 @@ func validConfig(cfg map[string]any) bool {
 	return len(cfg) == 2 && telegramToken.MatchString(val(cfg, "bot_token")) && chat.MatchString(id) && e == nil && n != 0 && strconv.FormatInt(n, 10) == id
 }
 func (p *Provider) Validate(_ context.Context, r sdk.ValidateRequest) sdk.ValidateResult {
-	if validConfig(r.Config) {
+	if (mode == "gotify" && p.configOK(r.Config)) || (mode == "telegram" && validConfig(r.Config)) {
 		return sdk.ValidateResult{Valid: true, Errors: []sdk.FieldError{}}
 	}
 	return sdk.ValidateResult{Valid: false, Errors: []sdk.FieldError{{Field: "config", Code: "invalid_configuration", Message: "Provider configuration is invalid."}}}
 }
 func (p *Provider) Health(context.Context) error {
-	if p.client == nil || p.origin == "" {
+	if p.client == nil || (!p.managed && p.origin == "") {
 		return errors.New("provider not configured")
 	}
 	return nil
@@ -140,10 +184,14 @@ func (p *Provider) Send(ctx context.Context, r sdk.SendRequest) (sdk.SendResult,
 	unk := func() (sdk.SendResult, error) {
 		return failure(r.DeliveryID, "unknown", "uncertain_provider_result", "Provider submission could not be confirmed."), nil
 	}
-	if !validConfig(r.Config) || !r.ExpiresAt.After(time.Now()) || r.Content.Kind != "text" || r.Content.Template != nil || strings.TrimSpace(r.Content.Text) == "" || !utf8.ValidString(r.Content.Text) || !utf8.ValidString(r.Content.Title) {
+	if !(mode == "gotify" && p.configOK(r.Config) || mode == "telegram" && validConfig(r.Config)) || !r.ExpiresAt.After(time.Now()) || r.Content.Kind != "text" || r.Content.Template != nil || strings.TrimSpace(r.Content.Text) == "" || !utf8.ValidString(r.Content.Text) || !utf8.ValidString(r.Content.Title) {
 		return bad("invalid_request", "Invalid send request.")
 	}
-	endpoint := p.origin + "/message"
+	origin := p.origin
+	if p.managed {
+		origin = val(r.Config, "origin")
+	}
+	endpoint := origin + "/message"
 	data := map[string]any{"message": r.Content.Text, "title": r.Content.Title, "priority": 5}
 	if mode == "telegram" {
 		if r.Channel != "im" || r.Recipient.Kind != "chat_id" || r.Recipient.Address != val(r.Config, "chat_id") {

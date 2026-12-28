@@ -1,0 +1,54 @@
+?   	github.com/ThingsPanel/thingspanel-notification-gotify/cmd/plugin	[no test files]
+?   	github.com/ThingsPanel/thingspanel-notification-gotify/mock	[no test files]
+=== RUN   TestAccept
+--- PASS: TestAccept (0.05s)
+=== RUN   TestValidateAndBadTargetNoNetwork
+--- PASS: TestValidateAndBadTargetNoNetwork (0.00s)
+=== RUN   TestUnknown
+--- PASS: TestUnknown (0.04s)
+=== RUN   TestRedirect
+--- PASS: TestRedirect (0.00s)
+=== RUN   TestRefusal
+--- PASS: TestRefusal (0.02s)
+=== RUN   TestDisconnectAfterWrite
+--- PASS: TestDisconnectAfterWrite (0.00s)
+=== RUN   TestManagedProxyNoDirectFallback
+--- PASS: TestManagedProxyNoDirectFallback (0.00s)
+=== RUN   TestOperatorOriginCannotChange
+--- PASS: TestOperatorOriginCannotChange (0.00s)
+=== RUN   TestManagedProxySuccessTLS
+--- PASS: TestManagedProxySuccessTLS (0.11s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-notification-gotify/provider	1.374s
+=== RUN   TestHandlerAuthAndHealth
+--- PASS: TestHandlerAuthAndHealth (0.02s)
+=== RUN   TestSendStrictDecodingAndContractUnion
+=== RUN   TestSendStrictDecodingAndContractUnion/duplicate
+=== RUN   TestSendStrictDecodingAndContractUnion/wrong_case
+=== RUN   TestSendStrictDecodingAndContractUnion/explicit_null
+=== RUN   TestSendStrictDecodingAndContractUnion/trailing_object
+=== RUN   TestSendStrictDecodingAndContractUnion/unknown_nested_recipient
+=== RUN   TestSendStrictDecodingAndContractUnion/valid
+--- PASS: TestSendStrictDecodingAndContractUnion (0.02s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/duplicate (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/wrong_case (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/explicit_null (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/trailing_object (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/unknown_nested_recipient (0.02s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/valid (0.00s)
+=== RUN   TestBodyLimit
+--- PASS: TestBodyLimit (0.00s)
+=== RUN   TestProviderErrorBecomesUnknownAndIsCalledOnce
+--- PASS: TestProviderErrorBecomesUnknownAndIsCalledOnce (0.01s)
+=== RUN   TestInvalidProviderUnionFailsClosed
+--- PASS: TestInvalidProviderUnionFailsClosed (0.00s)
+=== RUN   TestManifestNoSecretAndMethodGuard
+--- PASS: TestManifestNoSecretAndMethodGuard (0.00s)
+=== RUN   TestCORSExactOriginAndPreflightDoesNotInvokeProvider
+--- PASS: TestCORSExactOriginAndPreflightDoesNotInvokeProvider (0.00s)
+=== RUN   TestCORSRejectsUnsupportedHeadersAndInvalidOrigin
+--- PASS: TestCORSRejectsUnsupportedHeadersAndInvalidOrigin (0.00s)
+=== RUN   TestHealthFailureIsFixedAndDoesNotExposeCause
+--- PASS: TestHealthFailureIsFixedAndDoesNotExposeCause (0.00s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-notification-gotify/sdk	1.210s
