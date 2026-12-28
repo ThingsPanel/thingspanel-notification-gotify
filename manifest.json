@@ -1,0 +1,48 @@
+{
+  "api_version": "1.0",
+  "plugin_id": "thingspanel.gotify",
+  "name": "ThingsPanel gotify",
+  "plugin_version": "1.0.0",
+  "channels": [
+    "webhook"
+  ],
+  "content_modes": [
+    "text"
+  ],
+  "config_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "app_token": {
+        "maxLength": 200,
+        "minLength": 8,
+        "type": "string"
+      }
+    },
+    "required": [
+      "app_token"
+    ],
+    "type": "object"
+  },
+  "recipient_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "address": {
+        "const": "default"
+      },
+      "kind": {
+        "const": "webhook"
+      }
+    },
+    "required": [
+      "kind",
+      "address"
+    ],
+    "type": "object"
+  },
+  "secret_fields": [
+    "app_token"
+  ],
+  "capabilities": {
+    "delivery_receipts": false
+  }
+}

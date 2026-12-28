@@ -1,0 +1,1 @@
+ThingsPanel notification plugin SDK snapshot from official repository; only local Go import paths changed. Apache-2.0. Provider implementation uses public API facts, no third-party adapter code.

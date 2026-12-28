@@ -1,0 +1,53 @@
+go version go1.23.12 linux/amd64
+?   	github.com/ThingsPanel/thingspanel-notification-gotify/cmd/plugin	[no test files]
+?   	github.com/ThingsPanel/thingspanel-notification-gotify/mock	[no test files]
+=== RUN   TestAccept
+--- PASS: TestAccept (0.01s)
+=== RUN   TestValidateAndBadTargetNoNetwork
+--- PASS: TestValidateAndBadTargetNoNetwork (0.00s)
+=== RUN   TestUnknown
+--- PASS: TestUnknown (0.01s)
+=== RUN   TestRedirect
+--- PASS: TestRedirect (0.00s)
+=== RUN   TestRefusal
+--- PASS: TestRefusal (0.00s)
+=== RUN   TestDisconnectAfterWrite
+--- PASS: TestDisconnectAfterWrite (0.00s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-notification-gotify/provider	1.080s
+=== RUN   TestHandlerAuthAndHealth
+--- PASS: TestHandlerAuthAndHealth (0.01s)
+=== RUN   TestSendStrictDecodingAndContractUnion
+=== RUN   TestSendStrictDecodingAndContractUnion/duplicate
+=== RUN   TestSendStrictDecodingAndContractUnion/wrong_case
+=== RUN   TestSendStrictDecodingAndContractUnion/explicit_null
+=== RUN   TestSendStrictDecodingAndContractUnion/trailing_object
+=== RUN   TestSendStrictDecodingAndContractUnion/unknown_nested_recipient
+=== RUN   TestSendStrictDecodingAndContractUnion/valid
+--- PASS: TestSendStrictDecodingAndContractUnion (0.01s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/duplicate (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/wrong_case (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/explicit_null (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/trailing_object (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/unknown_nested_recipient (0.00s)
+    --- PASS: TestSendStrictDecodingAndContractUnion/valid (0.00s)
+=== RUN   TestBodyLimit
+--- PASS: TestBodyLimit (0.00s)
+=== RUN   TestProviderErrorBecomesUnknownAndIsCalledOnce
+--- PASS: TestProviderErrorBecomesUnknownAndIsCalledOnce (0.00s)
+=== RUN   TestInvalidProviderUnionFailsClosed
+--- PASS: TestInvalidProviderUnionFailsClosed (0.00s)
+=== RUN   TestManifestNoSecretAndMethodGuard
+--- PASS: TestManifestNoSecretAndMethodGuard (0.00s)
+=== RUN   TestCORSExactOriginAndPreflightDoesNotInvokeProvider
+--- PASS: TestCORSExactOriginAndPreflightDoesNotInvokeProvider (0.00s)
+=== RUN   TestCORSRejectsUnsupportedHeadersAndInvalidOrigin
+--- PASS: TestCORSRejectsUnsupportedHeadersAndInvalidOrigin (0.00s)
+=== RUN   TestHealthFailureIsFixedAndDoesNotExposeCause
+--- PASS: TestHealthFailureIsFixedAndDoesNotExposeCause (0.00s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-notification-gotify/sdk	(cached)
+80b6e9bb7b614544e2b73d9b666b14587fea3d8ac8c372529042978525c28d58  /tmp/notify-gotify-amd64
+/tmp/notify-gotify-amd64: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=8xpeCVeDR4GoCpTtGNmc/_SipHyRKLjNS-Fp9bCv5/n2iVIYZZRryEe2MRuP8B/taDntQOh1q0kHIZExw6I, with debug_info, not stripped
+32b318b86aa8cdf7a370d6041a2ebf6c7a080b80a8003593ebc7d9796db826a9  /tmp/notify-gotify-arm64
+/tmp/notify-gotify-arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, Go BuildID=pUymRKUvem4pEjI4W3z6/X3dyz8UUmynsOBUnMfkH/R6wSc8tBQmNsmf5AAjC7/AIixLimtYfJP3kCxj0gH, with debug_info, not stripped
